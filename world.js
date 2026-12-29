@@ -505,7 +505,7 @@ function enemy(e, h) {
   let ox = e.x,
     oy = e.y
   move(e, cos(a) * speed, sin(a) * speed)
-  e.step = (e.step + hypot(e.x - ox, e.y - oy) / (big ? 13 : 9)) % 2
+  e.step = (e.step + hypot(e.x - ox, e.y - oy) / (big ? 19 : 14)) % 2
   for (let z of mobs)
     if (z !== e && dist(e, z) < z.r + e.r)
       move(e, cos(angle(z, e)) * h * 45, sin(angle(z, e)) * h * 45)

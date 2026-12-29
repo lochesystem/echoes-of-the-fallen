@@ -91,21 +91,21 @@ function kael() {
   let x = p.x,
     y = p.y,
     A = p.face
-  let j = min(7, Math.floor(f * 8))
-  let step = Math.floor(p.stride || 0) % 16
+  let j = min(31, Math.floor(f * 32))
+  let step = Math.floor(p.stride || 0) % 32
   let cel = p.walk
     ? strides[p.dir][step]
-    : rests[p.dir][Math.floor(time * 4.5) % 8]
+    : rests[p.dir][Math.floor(time * 18) % 32]
   if (weapon !== 0)
     cel =
       unguarded[p.dir][p.walk ? 0 : 1][
-        p.walk ? step : Math.floor(time * 4.5) % 8
+        p.walk ? step : Math.floor(time * 18) % 32
       ]
   let flip = p.dir === 2 && p.left
   if (p.dash > 0) {
     let vertical = abs(sin(p.da)) > 0.76
     cel = vertical
-      ? strides[sin(p.da) < 0 ? 1 : 0][p.dash > 0.09 ? 1 : 9]
+      ? strides[sin(p.da) < 0 ? 1 : 0][p.dash > 0.09 ? 2 : 18]
       : dashFrames[clamp(7 - Math.floor(p.dash * 40), 0, 7)]
     flip = !vertical && cos(p.da) < 0
   } else if (p.atk > 0) {
@@ -350,7 +350,7 @@ function menus() {
     label('T W I N   T A I L S', 240, 24, 8, t)
     label('ECHOES', 240, 67, 40, '#fff7ce', 'center', 'serif')
     label('O F   T H E   F A L L E N', 240, 87, 10, gold)
-    label('0.1.2', 464, 259, 8, a, 'right')
+    label('0.1.3', 464, 259, 8, a, 'right')
   } else {
     rect(0, 0, 480, 270, '#030c20a9')
     rect(75, 27, 330, 216, '#051425f5')

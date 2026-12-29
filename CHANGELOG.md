@@ -1,3 +1,9 @@
+# 0.1.3 · 29 de dezembro de 2026
+
+- Nova direção visual com cores chapadas, roupa escura e couro, cabelo preso e guarda turquesa.
+- 32 quadros por ciclo de caminhada e por sequência de ataque do herói. Mesmo ritmo de caminhada da versão 0.1.2.
+- Seis inimigos redesenhados com paletas reduzidas e animações em pixels inteiros.
+
 # 0.1.2 · 29 de dezembro de 2026
 
 - Kael ganhou nova silhueta, guarda baixa e escudo visual ao equipar a espada. A passada completa leva cerca de 0,56 s em velocidade máxima.

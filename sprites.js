@@ -49,7 +49,7 @@ function sheet(start = 0, n = 4) {
   for (let i = 0; i < n; i++)
     for (let j = 0; j < 8; j++)
       h.drawImage(
-        i < 3 ? strides[i][2 * j] : rests[0][j],
+        i < 3 ? strides[i][4 * j] : rests[0][4 * j],
         16,
         22,
         32,
@@ -69,9 +69,11 @@ function actionSheet() {
   const h = c.getContext('2d')
   h.imageSmoothingEnabled = false
   rows.forEach((row, i) =>
-    row.forEach((im, j) =>
-      h.drawImage(im, 16, 22, 32, 40, j * 192, i * 256, 192, 240),
-    ),
+    row
+      .filter((_, q) => row.length === 8 || q % 4 === 0)
+      .forEach((im, j) =>
+        h.drawImage(im, 16, 22, 32, 40, j * 192, i * 256, 192, 240),
+      ),
   )
   return c.toDataURL()
 }
