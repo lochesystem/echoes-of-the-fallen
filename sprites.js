@@ -46,3 +46,9 @@ function sheet(start=0,n=4){
  for(let i=0;i<n;i++)for(let j=0;j<8;j++)h.drawImage(frames[start+i][j],16,22,32,40,j*192,i*256,192,240)
  return z.toDataURL()
 }
+const downFrames=Array.from({length:8},(_,f)=>sprite((B,L,D)=>{
+ const h=[24,23,21,19,16,14,12,10][f],dx=[0,-1,0,2,4,5,7,8][f]
+ D(-6,-6,'kkbkk..kkbkk/kssbk..kssbk/kbvvk..kvvbk/kvvvk..kvvvk/kkkkk..kkkkk')
+ for(let i=0;i<11+f;i++)L(dx-5,-h+10,-6-f+i,-2-i%2,i%3===0?cor:r,2)
+ D(dx-6,-h,'...kwwaak.../.kawwwaawaak/kawaawaaasak/kassasssssbb/ksbbbssbbbkk/kkbkkkbkkkbk/.kbkkkkkkkbk/..kvvvvvvvk./..rocccccr../.rccrrrrrrr.')
+}))
