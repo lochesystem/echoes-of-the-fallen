@@ -101,6 +101,23 @@ function foePose(type, id) {
           L(x + 7, -18 + y, x + 10, -26 + y, black, 4)
         }
         disc(x + 12, -14 + y, 6, 6, black)
+        if (shell) {
+          D(
+            x - 11,
+            y - 19,
+            '..ii...ii...ii...ii../.iIIi.iIIi.iIIi.iIIi./iIIIIiIIIIiIIIIiIIIIi/.iIIi.iIIi.iIIi.iIIi./..ii...ii...ii...ii..'.replaceAll(
+              'i',
+              'J',
+            ),
+          )
+        } else {
+          D(
+            x - 6,
+            y - 20,
+            '....HHHHHH.../..HHMMMMMHHH./.HMMHHHMMHHHH/HMHHHHHHMMHHH/...HHHHHHMHH./..HHHHHHHHH../..HHHHH.HH.../.HHH.........',
+          )
+          L(x + 10, y - 24, x + 11, y - 21, amber)
+        }
         B(x + 14, -14 + y, 7, 4, dark)
         B(x + 14, -16 + y, 3, 1, sun)
         B(x + 18, -10 + y, 1, 2, bone)
@@ -134,6 +151,14 @@ function foePose(type, id) {
           )
         disc(x, H - 2, 5, 5, black)
         B(x + 2, H - 3, 3, 1, sun)
+        D(
+          x - 6,
+          H,
+          '..rrr...rr../.rnrrr.rrn../.nnbrrrnnn../.nnbbrrnnn../.nnnbbrnnn../.nnnnnbnnn../..ggggggg.../..nnbrrnnn../.nnnb.rrnnn./nnnbb..rrnnn',
+        )
+        L(x - 6, H - 7, x, H - 10, amber)
+        B(x - 8, H - 5, 2, 7, red)
+        B(x - 8, H + 2, 2, 2, bone)
         for (let i = 0; i <= 6; i++)
           B(x - i * 2, H - 10 + i, 1 + i * 4, 1, i < 5 ? hide : bone)
         let hx = x + round(3 + 6 * hit - 7 * wind + stride * 2),
@@ -168,11 +193,26 @@ function foePose(type, id) {
       }
       L(x - 10, H, -10, -mass - 7, black, 20)
       B(-10, -mass, 21, 3, hide)
+      for (let i of [-1, 1]) {
+        L(x + i * 9, H + 10, i * 5, -mass - 3, giant ? hide : dark, 3)
+        L(x + i * 8, H + 10, x + i * 3, H + 16, giant ? amber : steel, 2)
+        if (king) {
+          L(i * 7, -mass, i * 10, -mass + 8, rust, 4)
+          L(i * 8, -mass, i * 11, -mass + 7, red)
+          L(x + i * 12, H - 16, x + i * 14, H - 19, bone)
+        }
+      }
+      B(-2, -mass - 1, 5, 4, amber)
+      B(-1, -mass, 3, 2, black)
       disc(x, H - 2, giant ? 12 : 8, giant ? 12 : 9, giant ? hide : black)
       if (giant) {
         disc(x + 2, H - 2, 8, 8, amber)
         disc(x + 2, H - 2, 7, 7, blue)
         B(x - 2, H - 5, 5, 2, aqua)
+        B(x + 2, H, 5, 1, aqua)
+        B(x + 3, H + 1, 3, 1, aqua)
+        B(x - 3, H + 10, 8, 2, amber)
+        B(x, H + 12, 2, 3, blue)
       } else {
         B(x - 4, H - 4, 11, 2, amber)
         B(x + 1, H - 5, 2, 7, bone)
@@ -186,6 +226,16 @@ function foePose(type, id) {
         L(x + i * 13 - 5, H + 3, hx - 5, hy - 4, black, 10)
         disc(x + i * 16, H + 5, 9, 7, giant ? hide : steel)
         B(x + i * 16 - 7, H + 8, 15, 2, amber)
+        L(
+          x + i * 16 - 6,
+          H + 2,
+          x + i * 16 - 1,
+          H - 1,
+          giant ? amber : linen,
+          2,
+        )
+        B(x + i * 16 + 4, H + 4, 2, 2, bone)
+        B(x + i * 16 - 5, H + 10, 12, 2, hide)
         disc(hx, hy, giant ? 9 : 6, giant ? 9 : 6, dark)
         B(hx - 5, hy - 3, 11, 2, giant ? amber : steel)
         B(hx - 3, hy + 1, 1, 4, black)

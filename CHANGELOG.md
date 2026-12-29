@@ -1,3 +1,10 @@
+# 0.1.4 · 29 de dezembro de 2026
+
+- Oficina de golpes com pausa, oito direções, navegação quadro a quadro e exportação da folha de cada ação sem efeitos.
+- Poses compostas com matrizes de pixels e trajetórias da empunhadura em duel.js. Espada e adagas usam o quadro 13 para contato, arco dispara no 15 e martelo bate no 17. Os movimentos do arco e do martelo compartilham poses entre ataques.
+- Menos partículas sobre os combatentes, avanço gradual, movimento reduzido durante golpes corpo a corpo e cancelamento de sequências ao esquivar.
+- Luzes, água e folhas animadas. Retoques nas silhuetas e armaduras de inimigos e chefes.
+
 # 0.1.3 · 29 de dezembro de 2026
 
 - Nova direção visual com cores chapadas, roupa escura e couro, cabelo preso e guarda turquesa.

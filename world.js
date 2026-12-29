@@ -218,6 +218,7 @@ function enter(j, back = false) {
   p.combo = -1
   p.wait = 0
   p.contact = null
+  p.nextAction = null
   p.left = false
   p.face = back ? PI / 2 : -PI / 2
   p.flash = 0
@@ -310,9 +311,9 @@ function hit(e, d, chain = true) {
   if (weapon === 3 && cos(angle(e, p) - e.face) < -0.3) d *= 1.6
   e.hp -= d
   e.hit = 0.11
-  burst(e.x, e.y - 10, 4, weapon, weapon === 2 ? 1.4 : 1)
-  spray(e, inks[weapon][2], 4)
-  shake = weapon === 2 ? 4 : 2
+  burst(e.x, e.y - 10, 4, weapon, weapon === 2 ? 0.8 : 0.54, 0.125)
+
+  shake = weapon === 2 ? 3 : 1
   freeze = 0.034
   sound(230, 0.11, 40, 'square')
   if (e.type < 4) move(e, cos(angle(p, e)) * 4, sin(angle(p, e)) * 4)
@@ -324,7 +325,7 @@ function hit(e, d, chain = true) {
     save.kills++
     if (e.type === 4) save.mini = true
     if (has(0)) p.hp = min(p.max, p.hp + 5)
-    spray(e, gold, 35)
+    spray(e, gold, 10)
     pulse(e, o, has(6) ? 55 : 21)
     if (has(6))
       for (let z of mobs) if (dist(z, e) < 55 && z.hp > 0) hit(z, 20, false)
@@ -347,10 +348,15 @@ function shoot(e, a, v, d, good = false, pierce = false) {
 function strike(charged = false, ult = false) {
   if (p.dash > 0 || intro || victory || fallen) return
   if (ult && special > 0) return
+  if (p.contact && (charged || ult)) {
+    p.contact.next = ult ? 'ult' : 'heavy'
+    return
+  }
   if (!ult && p.wait > 0 && !charged) {
     buffer = 0.12
     return
   }
+  buffer = 0
   let target = mobs
     .filter((e) => e.hp > 0)
     .sort((e, h) => dist(e, p) - dist(h, p))[0]
@@ -362,9 +368,14 @@ function strike(charged = false, ult = false) {
     p.inv = 0.35
   }
   p.combo = p.wait < -0.38 ? 0 : (p.combo + 1) % 3
-  p.wait = [0.39, 0.46, 0.65, 0.28][weapon] * (has(2) ? 0.8 : 1)
+  if (!p.walk) {
+    p.dir = abs(sin(a)) > 0.72 ? (sin(a) > 0 ? 0 : 1) : 2
+    p.left = p.dir === 2 && cos(a) < 0
+  }
+  p.wait = [0.42, 0.46, 0.65, 0.32][weapon] * (has(2) ? 0.8 : 1)
   if (ult) p.wait = max(p.wait, [0.76, 0.61, 0.82, 0.9][weapon])
   p.atk = p.duration = ult ? 0.52 : p.wait
+  if (charged) p.atk = p.duration * (1 - (weapon === 2 ? 10 : 8) / 32)
   p.ult = ult
   p.heavy = charged
   p.spin = ult || weapon === 2 || (!weapon && p.combo === 2)
@@ -374,20 +385,21 @@ function strike(charged = false, ult = false) {
     (ult ? 2.25 : 1) *
     (has(4) ? 1.35 : 1) *
     (has(7) && p.hp < 40 ? 2 : 1)
-  sound(ult ? 1150 : 630, 0.16, 65, 'sawtooth')
+
   p.range = [44, 0, 52, 32][weapon] + (ult ? 43 : charged ? 12 : 0)
   p.contact = {
     a,
     d,
     charged,
     ult,
-    at: p.duration * (weapon === 2 ? 0.65 : 0.82),
+    at: p.duration * (1 - contactFrame[weapon] / 32),
     combo: p.combo,
     spin: p.spin,
     range: p.range,
   }
 }
 function contact({ a, d, charged, ult, combo, spin, range }) {
+  sound(ult ? 970 : 510, 0.105, 65, 'triangle')
   breakPots(a)
   if (ult) specialMove(a, d)
   if (weapon === 1) {
@@ -395,8 +407,7 @@ function contact({ a, d, charged, ult, combo, spin, range }) {
       shoot(p, a + i * 0.15, 335, d, true, charged || ult)
     return
   }
-  let lunge = charged ? 34 : ult && weapon === 3 ? 60 : 6
-  move(p, cos(a) * lunge, sin(a) * lunge)
+
   if (weapon === 2) {
     burst(p.x, p.y, 2, 2, range / 46, 0.34)
     let head = { x: p.x + cos(a) * 28, y: p.y + sin(a) * 28 }
@@ -558,7 +569,8 @@ function update(h) {
     move(p, cos(p.da) * 363 * h, sin(p.da) * 363 * h)
     spray(p, t, 1)
   } else if (len > 0.08) {
-    let speed = (105 * h) / max(1, len)
+    let speed =
+      ((105 * h) / max(1, len)) * (p.atk > 0 && weapon !== 1 ? 0.52 : 1)
     let ox = p.x,
       oy = p.y
     move(p, x * speed, y * speed)
@@ -567,10 +579,26 @@ function update(h) {
     pace(hypot(dx, dy), dx, dy)
     if (p.atk <= 0 && p.walk) p.face = atan2(dy, dx)
   } else p.walk = 0
+  if (p.contact && weapon !== 1) {
+    const e = p.contact
+    const start =
+      p.duration * (1 - (e.charged ? (weapon === 2 ? 10 : 8) : 0) / 32)
+    const t = clamp((start - p.atk) / (start - e.at), 0, 1)
+    const d = (e.charged ? 28 : e.ult && weapon === 3 ? 41 : 5) * t * t * t
+    const delta = d - (e.travel || 0)
+    move(p, cos(e.a) * delta, sin(e.a) * delta)
+    e.travel = d
+  }
   if (p.contact && p.atk <= p.contact.at) {
     let event = p.contact
     p.contact = null
     contact(event)
+    if (event.next) p.nextAction = event.next
+  }
+  if (p.nextAction && p.atk <= 0) {
+    let next = p.nextAction
+    p.nextAction = null
+    strike(next === 'heavy', next === 'ult')
   }
   if (held) held += h
   if (buffer > 0) {

@@ -98,23 +98,17 @@ function kael() {
     : rests[p.dir][Math.floor(time * 18) % 32]
   if (weapon !== 0)
     cel =
-      unguarded[p.dir][p.walk ? 0 : 1][
+      equipped[weapon][p.dir][p.walk ? 0 : 1][
         p.walk ? step : Math.floor(time * 18) % 32
       ]
   let flip = p.dir === 2 && p.left
   if (p.dash > 0) {
     let vertical = abs(sin(p.da)) > 0.76
-    cel = vertical
-      ? strides[sin(p.da) < 0 ? 1 : 0][p.dash > 0.09 ? 2 : 18]
-      : dashFrames[clamp(7 - Math.floor(p.dash * 40), 0, 7)]
+    cel =
+      evasions[weapon][vertical ? (sin(p.da) < 0 ? 1 : 0) : 2][
+        clamp(7 - Math.floor(p.dash * 43), 0, 7)
+      ]
     flip = !vertical && cos(p.da) < 0
-  } else if (p.atk > 0) {
-    cel = combos[p.ult ? 3 : p.heavy ? 4 : p.combo][j]
-    flip = cos(A) < -0.05
-    if (sin(A) < -0.72) {
-      cel = upward[j]
-      flip = false
-    }
   }
   shadow(x, y, 11)
   if (fallen) {
@@ -126,6 +120,17 @@ function kael() {
   }
   if (p.shield) arc(x, y - 17, 21, t)
   if (held > 0.45) glow(x, y - 12, 24, '#ffcc6999')
+  if (p.atk > 0 && p.dash <= 0) return drawDuel(j, A)
+  if (held > 0.45 && p.dash <= 0) {
+    let angle = aim ?? p.face
+    let tilt = round((atan2(sin(angle), abs(cos(angle))) * 4) / PI)
+    ctx.save()
+    ctx.translate(round(x), round(y))
+    if (cos(angle) < -0.001) ctx.scale(-1, 1)
+    ctx.drawImage(duelCel(weapon, 3, weapon === 2 ? 10 : 8, tilt), -48, -60)
+    ctx.restore()
+    return
+  }
   if (p.dash > 0)
     for (let i = 3; i > 0; i--) {
       ctx.globalAlpha = 0.41 / i
@@ -133,10 +138,7 @@ function kael() {
       ctx.globalAlpha = 1
     }
   drawSprite(cel, x, y, 1, flip, p.flash > 0 && sin(time * 36) > 0)
-  if (p.atk > 0) {
-    wield(f, x, y - 16, A)
-  } else if (aim !== null)
-    rect(x + cos(aim) * 20 - 1, y - 12 + sin(aim) * 20, 2, 2, t)
+  if (aim !== null) rect(x + cos(aim) * 20 - 1, y - 12 + sin(aim) * 20, 2, 2, t)
 }
 function danger(e) {
   let u = ['root', 'leap'].includes(e.kind) ? e.target : e,
@@ -179,22 +181,7 @@ function bar(x, y, l, h, f, color) {
 function environment(i) {
   if (bg[i].naturalWidth) ctx.drawImage(bg[i], 0, 0, 480, 270)
   rect(0, 0, 480, 270, '#02123529')
-  if (i === 3 || i === 5 || i === 2) {
-    for (let j = 0; j < 18; j++) {
-      let px = (j * 81 + time * 12 + 12 * sin(j + time)) % 480,
-        py = (j * 113 + time * (13 + (j % 7))) % 270
-      rect(px, py, 3, 1, i === 5 ? gold : cor)
-      rect(px + round(sin(time * 3 + j)), py + 1, 2, 1, i === 5 ? o : r)
-    }
-  }
-  for (let j = 0; j < 68; j++) {
-    let x = (j * 159 + time * 6 + 6 * sin(time + j)) % 480,
-      y = 270 - ((j * 47 + time * (4 + (j % 6))) % 270)
-    ctx.globalAlpha = 0.54 + 0.4 * sin(j + time * 2)
-    rect(x, y, j % 3 ? 1 : 2, 1, i === 2 ? o : gold)
-    if (j % 6 === 0) glow(x, y, 6, '#ffe67677')
-  }
-  ctx.globalAlpha = 1
+  atmosphere(i)
 }
 function scene() {
   ctx.save()
@@ -218,8 +205,17 @@ function scene() {
   )) {
     if (u.id != null) propDraw(u)
     else if (u === p) kael()
-    else if (u.type != null) creature(u)
-    else {
+    else if (u.type != null) {
+      // Keep a close-range fighter readable when a tall enemy crosses in front.
+      if (
+        u.y > p.y &&
+        u.y - p.y < [33, 20, 32, 23, 55, 64][u.type] &&
+        abs(p.x - u.x) < u.r + 6
+      )
+        ctx.globalAlpha = 0.66
+      creature(u)
+      ctx.globalAlpha = 1
+    } else {
       shadow(u.x, u.y, 15)
       ctx.globalAlpha = p.y < u.y && dist(p, u) < 29 ? 0.48 : 1
       drawSprite(columnArt, u.x, u.y, 1.25)
@@ -228,15 +224,15 @@ function scene() {
   }
   trails()
   for (let z of shots) {
-    glow(z.x, z.y - 6, 14, z.good ? '#55ffeeb0' : '#ff3e399f')
+    if (!z.good) glow(z.x, z.y - 6, 14, '#ff3e399f')
     if (z.good) {
       printCel(
         5,
         Math.floor(time * 48) % 12,
         z.x,
-        z.y - 6,
+        z.y - 19,
         atan2(z.dy, z.dx),
-        z.pierce ? 1.2 : 1,
+        z.pierce ? 0.84 : 0.68,
         1,
       )
       continue
@@ -246,7 +242,10 @@ function scene() {
   }
   for (let f of fx) {
     ctx.globalAlpha = min(1, f.life * 7)
-    if (f.id === 2) continue
+    if (f.id === 2) {
+      ctx.globalAlpha = 1
+      continue
+    }
     if (f.id != null) {
       ctx.globalAlpha = 1
       printCel(
@@ -350,7 +349,7 @@ function menus() {
     label('T W I N   T A I L S', 240, 24, 8, t)
     label('ECHOES', 240, 67, 40, '#fff7ce', 'center', 'serif')
     label('O F   T H E   F A L L E N', 240, 87, 10, gold)
-    label('0.1.3', 464, 259, 8, a, 'right')
+    label('0.1.4', 464, 259, 8, a, 'right')
   } else {
     rect(0, 0, 480, 270, '#030c20a9')
     rect(75, 27, 330, 216, '#051425f5')

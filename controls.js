@@ -105,7 +105,9 @@ function action(id, up = false) {
       p.dash = 0.18
       p.inv = max(0.15, p.inv)
       p.cd = has(1) ? 0.4 : 0.65
-      p.contact = null
+      p.contact = p.nextAction = null
+      buffer = held = 0
+      sequence = []
       p.atk = 0
       sound(350, 0.19, 58)
     }

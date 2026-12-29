@@ -1,10 +1,10 @@
 // Local pixel coordinates, x=0 centered, y=0 ground.
-function sprite(draw, w = 64, h = 64) {
+function sprite(draw, w = 64, h = 64, anchor = h - 2) {
   let c = document.createElement('canvas')
   c.width = w
   c.height = h
   let g = c.getContext('2d')
-  g.translate(w / 2, h - 2)
+  g.translate(w / 2, anchor)
   let box = (x, y, a, b, k) => {
     g.fillStyle = k
     g.fillRect(Math.round(x), Math.round(y), a, b)
@@ -62,7 +62,13 @@ function sheet(start = 0, n = 4) {
   return z.toDataURL()
 }
 function actionSheet() {
-  const rows = [...combos, dashFrames, downFrames]
+  const rows = [
+    ...Array.from({ length: 5 }, (_, i) =>
+      Array.from({ length: 32 }, (_, j) => duelCel(0, i, j)),
+    ),
+    dashFrames,
+    downFrames,
+  ]
   const c = document.createElement('canvas')
   c.width = 1536
   c.height = rows.length * 256
@@ -72,7 +78,9 @@ function actionSheet() {
     row
       .filter((_, q) => row.length === 8 || q % 4 === 0)
       .forEach((im, j) =>
-        h.drawImage(im, 16, 22, 32, 40, j * 192, i * 256, 192, 240),
+        im.width === 96
+          ? h.drawImage(im, 24, 12, 48, 52, j * 192, i * 256 + 48, 192, 208)
+          : h.drawImage(im, 16, 22, 32, 40, j * 192, i * 256, 192, 240),
       ),
   )
   return c.toDataURL()

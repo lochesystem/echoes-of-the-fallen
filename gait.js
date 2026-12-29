@@ -19,19 +19,18 @@ const faces = [
   '...KKKK.../.KKKKKKKK./KKKKKKKKKK/KKKKKKKKKK/KKKKKKKKKK/KHHKKKKKKK/.KKKKKKKK./..KKKKKK../...KKKK...',
   '...KKKK.../.KKKKKKKK./KKKKKKKKKK/KKKFFFFKK./KKKFFFKFF./.KFHFFUFF./..KKFHFK../...KUUUK../....KKK...',
 ]
-function traveler(dir, frame, state = 'walk', pose = 0, guard = true) {
+function traveler(dir, frame, state = 'walk', gear = 0) {
   return sprite((B, L, D) => {
     const walk = state === 'walk',
       idle = state === 'idle',
-      act = state === 'attack',
+      guard = gear === 0,
       dash = state === 'dash',
       back = dir === 1,
       side = dir === 2
     const { sin, cos, round, PI, max } = Math,
       a = (frame * PI) / 16,
-      f = frame / 31,
       swing = walk ? cos(a) : 0
-    const power = act ? sin(PI * f) : dash ? sin((PI * frame) / 8) : 0
+    const power = dash ? [0, 0.4, 0.75, 1, 1, 0.75, 0.5, 0.2][frame] : 0
     const x = round(power * 4) + (side ? 1 : 0),
       y =
         -25 +
@@ -68,7 +67,7 @@ function traveler(dir, frame, state = 'walk', pose = 0, guard = true) {
       el = y + 7 + round(swing * 1.7)
     L(x + 3, y + 1, hand - 1, el - 3, linen, 3)
     L(hand - 1, el - 2, hand + 2, el, hide, 2)
-    if (guard && !back && !act) {
+    if (guard && !back) {
       D(
         hand + 1,
         el - 9,
@@ -79,18 +78,34 @@ function traveler(dir, frame, state = 'walk', pose = 0, guard = true) {
         ? round(-3 - 2 * swing)
         : -5 + (walk ? round(max(0, sin(a))) : 0),
       hy = y + 10 + (side ? round(sin(a) * 0.8) : round(1.4 * swing))
-    if (act) {
-      hx = round(-5 + 12 * power)
-      hy = y + round(9 - 6 * sin(PI * f * 2 + pose * 0.7) * power)
-    }
     if (dash) {
       hx = -6
       hy = y + 7
     }
-    if (!act && !dash && guard) {
+    if (guard) {
       L(hx - 10, hy + 4, hx - 1, hy + 1, '#486362', 2)
       L(hx - 10, hy + 5, hx - 1, hy + 2, jade, 1)
       B(hx - 1, hy + 1, 2, 2, skin)
+    }
+    if (gear === 1) {
+      for (let m of [-1, 1]) {
+        L(hand + 2, el, hand + 1, el + 6 * m, hide, 2)
+        L(hand + 1, el + 6 * m, hand - 3, el + 10 * m, '#dcab68', 2)
+      }
+      B(hand - 3, el - 9, 1, 19, '#ded6b0')
+    } else if (gear === 2) {
+      L(hx - 1, hy, -10, y - 3, hide, 3)
+      L(hx, hy, -9, y - 3, linen)
+      D(
+        -15,
+        y - 7,
+        '........TTTT./.......TTTTTT/.....IIITTTTT/....IIIIIIIT./..IIIIITIIII./.TIIIITTIII../TTTIIITII..../TTTTIII....../.TTTT......../..TT.........',
+      )
+    } else if (gear === 3) {
+      L(hx - 7, hy + 4, hx - 1, hy, '#775682', 2)
+      L(hx - 7, hy + 5, hx - 1, hy + 1, '#dfc0ff')
+      L(hand + 1, el, hand + 7, el - 4, '#775682', 2)
+      L(hand + 1, el, hand + 7, el - 4, '#dfc0ff')
     }
     let elbow = hx - 2 + (walk && !side ? round(sin(2 * a - 0.2) * 1.5) : 0)
     L(x - 5, y + 1, elbow, y + 5, linen, 3)
@@ -122,19 +137,24 @@ const strides = Array.from({ length: 3 }, (_, d) =>
 const rests = Array.from({ length: 3 }, (_, d) =>
   Array.from({ length: 32 }, (_, i) => traveler(d, i, 'idle')),
 )
-const unguarded = [0, 1, 2].map((d) => [
-  Array.from({ length: 32 }, (_, i) => traveler(d, i, 'walk', 0, false)),
-  Array.from({ length: 32 }, (_, i) => traveler(d, i, 'idle', 0, false)),
-])
-const combos = Array.from({ length: 5 }, (_, q) =>
-  Array.from({ length: 32 }, (_, i) => traveler(2, i, 'attack', q)),
+const equipped = [
+  null,
+  ...[1, 2, 3].map((gear) =>
+    [0, 1, 2].map((d) =>
+      ['walk', 'idle'].map((state) =>
+        Array.from({ length: 32 }, (_, i) => traveler(d, i, state, gear)),
+      ),
+    ),
+  ),
+]
+const evasions = [0, 1, 2, 3].map((gear) =>
+  [0, 1, 2].map((d) =>
+    Array.from({ length: 8 }, (_, i) => traveler(d, i, 'dash', gear)),
+  ),
 )
-const upward = Array.from({ length: 32 }, (_, i) => traveler(1, i, 'attack'))
-const dashFrames = Array.from({ length: 8 }, (_, i) =>
-  traveler(2, i, 'dash', 0, false),
-)
+const dashFrames = evasions[0][2]
 const downFrames = Array.from({ length: 8 }, (_, i) =>
-  traveler(0, i, 'fall', 0, false),
+  traveler(0, i, 'fall', -1),
 )
 function strideSheet() {
   const sheet = document.createElement('canvas')

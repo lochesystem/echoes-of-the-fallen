@@ -250,47 +250,6 @@ function effectSheet() {
   })
   return c.toDataURL()
 }
-// Equipment silhouettes, sampled on the same grid as the character.
-const armsPixels = [
-  '......g/.....gg/.....ogk..................wwwwwwwww/gkkkkggkwwwwwwwwwwwwwwwwwwwaaaaaak/owgogowgaaaaaaaaaaaaaaaaaatttttbk/gkkkkggkttttttttttttttttttttbbk/.....ogkbbbbbbbbbbbbbbbbbbbbkk/.....gg/......g',
-  '',
-  '...................kkgggggggkk/..................kogwgggggggok/..................krrcooooocrrk/..................kbbbgggggbbbk/...................kbvkgogkvbk/...................kbggkkkggbk/...................kggkogokggk/ogkkkkkkkkkkkkkkkkkkgkogwgokgk/gwoorrgrrgrrgrrggggggkgwwwgkgk/ogkkkkkkkkkkkkkkkkkkgkogwgokgk/...................kggkogokggk/...................kbggkkkggbk/...................kbvkgogkvbk/..................kbbbgggggbbbk/..................krrcooooocrrk/..................kogwgggggggok/...................kkgggggggkk',
-  '......g............ww/.....ggk........wwak./gggggggwwwwwwwwaak.../okvkvggsssssssbbk..../.....ggkkkkkkk......./......g..............',
-].map((rows) =>
-  sprite((B, L, D) => D(-2, -Math.floor(rows.split('/').length / 2), rows)),
-)
-function armCel(id, x, y, a) {
-  ctx.save()
-  ctx.translate(round(x), round(y))
-  ctx.rotate(a)
-  ctx.drawImage(armsPixels[id], -32, -62)
-  ctx.restore()
-}
-function wield(f, x, y, A) {
-  const j = min(11, Math.floor(f * 12)),
-    dir = p.combo === 1 ? -1 : 1
-  if (weapon === 1) {
-    printCel(1, j, x + cos(A) * 7, y + sin(A) * 7, A)
-    return
-  }
-  const phase = [
-    -0.52, -0.29, 0.07, 0.31, 0.46, 0.51, 0.52, 0.52, 0.5, 0.45, 0.39, 0.34,
-  ][j]
-  const angle =
-    A +
-    phase * dir * (p.spin && weapon !== 2 ? 5.95 : weapon === 3 ? 2.3 : 2.97)
-  if (weapon === 2) {
-    let a =
-      A +
-      [-1.8, -1.95, -1.6, -0.75, -0.1, 0, 0, 0.1, 0.16, 0.27, 0.42, 0.54][j] *
-        (cos(A) < 0 ? -1 : 1)
-    armCel(2, x + cos(a) * 5, y + sin(a) * 5, a)
-  } else {
-    printCel(weapon, j, x, y, A, p.range / 46, p.spin ? 2 : 0, dir < 0)
-    armCel(weapon, x + cos(angle) * 6, y + sin(angle) * 6, angle)
-    if (weapon === 3) armCel(3, x + cos(A) * 5, y + 5, A - (angle - A))
-  }
-}
 function burst(x, y, id, variant, scale = 1, duration = 0.19) {
   fx.push({ x, y, dx: 0, dy: 0, life: duration, duration, id, variant, scale })
 }

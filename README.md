@@ -1,6 +1,7 @@
-# Echoes of the Fallen · 0.1.3
+# Echoes of the Fallen · 0.1.4
 
 [**Jogar no navegador**](https://lochesystem.github.io/echoes-of-the-fallen/)
+[Oficina de golpes · examinar poses e exportar PNG](https://lochesystem.github.io/echoes-of-the-fallen/golpes.html?v=014)
 
 ![Kael observa a torre](assets/Titulo.png)
 
@@ -48,9 +49,9 @@ Execute `python -m http.server 8000` nesta pasta e abra [localhost](http://local
 - techniques.js controla a sequência de golpes dos especiais.
 - gait.js e sprites.js constroem os quadros de Kael em resolução nativa. beasts.js desenha os seis inimigos. [Bestiario.png](assets/Bestiario.png) mostra oito poses de cada um em células de 144 × 112. Cada criatura tem 32 quadros de movimento e 32 para preparar, atacar e recuperar.
 - [Passos.png](assets/Passos.png) traz as 32 poses por sentido usadas na partida. gait.js controla o avanço por distância percorrida.
-- [Efeitos.png](assets/Efeitos.png) reúne 12 quadros por sequência de combatPixels.js. A ordem é corte, giro, arco, abalo, adagas, flecha e impactos das quatro armas.
+- [Efeitos.png](assets/Efeitos.png) é o catálogo de efeitos de combatPixels.js. Os cortes e o arco originais foram substituídos em jogo por duel.js. A ordem é corte, giro, arco, abalo, adagas, flecha e impactos das quatro armas.
 - [Kael.png](assets/Kael.png) contém 8 colunas e 4 linhas de 192 × 256 com pivô (96, 240). A ordem é baixo, costas, direita e respiração. A esquerda usa espelhamento.
-- [Acoes.png](assets/Acoes.png) mostra oito poses selecionadas para cada sequência, incluindo os três cortes, especial, carregado, esquiva e queda. As armas e os rastros são camadas independentes.
+- [Acoes.png](assets/Acoes.png) mostra oito poses selecionadas para cada sequência, incluindo os três cortes, carregado, especial, esquiva e queda. A arma faz parte da pose. O rastro é separado.
 
 ![Ciclos de Kael em câmera lenta](assets/Kael.gif)
 

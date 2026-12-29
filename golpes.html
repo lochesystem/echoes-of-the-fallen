@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Oficina de golpes · Echoes of the Fallen</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0b1619;
+      color: #eee9d6;
+      font: 16px system-ui;
+      margin: 0;
+    }
+    main {
+      width: min(960px, 94%);
+      margin: 4vh auto;
+    }
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+    a,
+    output {
+      color: #8fe3c6;
+    }
+    a {
+      text-decoration: none;
+    }
+    h1 {
+      font: normal clamp(25px, 5vw, 41px) Georgia;
+      margin: 0.3em 0;
+    }
+    small {
+      letter-spacing: 0.18em;
+      color: #efc88b;
+      font: 12px monospace;
+    }
+    section {
+      margin: 1em 0;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      border: 1px solid #35464a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+      background: #232b2b;
+      align-self: center;
+    }
+    aside {
+      background: #112329;
+      padding: 1.1em;
+      display: grid;
+      gap: 1em;
+      align-content: center;
+    }
+    label {
+      display: grid;
+      gap: 0.3em;
+      color: #bdd2ca;
+      font-size: 0.9rem;
+    }
+    select,
+    button {
+      padding: 0.64em 0.68em;
+      color: #f3edd8;
+      font: inherit;
+      border-radius: 5px;
+      background: #1b3036;
+      border: 1px solid #415653;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #8fe3c6;
+    }
+    #toggle {
+      background: #90dfc6;
+      color: #0b1619;
+      min-width: 6.5em;
+    }
+    input {
+      accent-color: #90dfc6;
+    }
+    #seek {
+      display: block;
+      width: 100%;
+      margin: 1.2em 0;
+    }
+    output {
+      font: 15px monospace;
+    }
+    p {
+      color: #9db7b3;
+      line-height: 1.45;
+      font-size: 0.9em;
+    }
+    @media (max-width: 720px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55em;
+        padding: 0.65em;
+      }
+      select,
+      label {
+        min-width: 0;
+      }
+      main {
+        margin: 1em auto;
+      }
+      .bar {
+        gap: 0.33em;
+      }
+      button {
+        font-size: 0.87em;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <small>ECHOES OF THE FALLEN · 0.1.4</small
+      ><a href="./?v=014">Abrir o jogo ↗</a>
+    </header>
+    <h1>Oficina de golpes</h1>
+    <section>
+      <canvas
+        id="screen"
+        width="208"
+        height="156"
+        aria-label="Animação de Kael em pixels"
+      ></canvas>
+      <aside>
+        <label
+          >Arma<select id="gear">
+            <option>Espada</option>
+            <option>Arco</option>
+            <option>Martelo</option>
+            <option>Adagas</option>
+          </select></label
+        >
+        <label
+          >Ação<select id="kind">
+            <option>Primeiro golpe</option>
+            <option>Segundo golpe</option>
+            <option>Terceiro golpe</option>
+            <option>Carregado</option>
+            <option>Especial</option>
+          </select></label
+        >
+        <label
+          >Direção<select id="direction">
+            <option>Direita</option>
+            <option>Baixo e direita</option>
+            <option>Baixo</option>
+            <option>Baixo e esquerda</option>
+            <option>Esquerda</option>
+            <option>Cima e esquerda</option>
+            <option>Cima</option>
+            <option>Cima e direita</option>
+          </select></label
+        >
+        <label
+          >Velocidade<select id="rate">
+            <option value="1">Normal</option>
+            <option value=".5">Metade</option>
+            <option value=".25" selected>Um quarto</option>
+          </select></label
+        >
+        <label style="display: block"
+          ><input type="checkbox" id="edge" checked /> Rastro do corte</label
+        >
+      </aside>
+    </section>
+    <div class="bar">
+      <output id="statusLine"></output><output id="impact"></output>
+    </div>
+    <input
+      aria-label="Quadro"
+      type="range"
+      id="seek"
+      min="0"
+      max="31"
+      value="0"
+    />
+    <div class="bar">
+      <button id="toggle">Pausar</button><button id="back">−1 quadro</button
+      ><button id="next">+1 quadro</button><button id="jump">Contato</button
+      ><button id="download">Salvar PNG</button>
+    </div>
+    <p>
+      O visor isola as poses do jogo. O arco marca o disparo. O martelo marca a
+      batida. Os efeitos no chão, as flechas em voo e os golpes extras dos
+      especiais aparecem na partida. A folha PNG traz os 32 quadros da ação
+      escolhida em uma linha.
+    </p>
+  </main>
+  <script src="sprites.js?v=014"></script>
+  <script src="gait.js?v=014"></script>
+  <script src="duel.js?v=014"></script>
+  <script>
+    const { round, atan2, cos, sin, abs, PI, min, max } = Math,
+      tau = PI * 2
+    const ui = Object.fromEntries(
+      [...document.querySelectorAll('[id]')].map((el) => [el.id, el]),
+    )
+    const ctx = ui.screen.getContext('2d'),
+      p = { x: 104, y: 94, flash: 0 }
+    let weapon = 0,
+      j = 0,
+      running = true,
+      last = 0,
+      phase = 0
+    function paint() {
+      weapon = ui.gear.selectedIndex
+      let n = ui.kind.selectedIndex
+      const scale = ui.edge.checked && (weapon === 0 || (weapon === 3 && n >= 3)) ? 1 : 2
+      ctx.imageSmoothingEnabled = false
+      ctx.setTransform(scale, 0, 0, scale, 104 * (1 - scale), 78 * (1 - scale))
+      Object.assign(p, {
+        combo: n,
+        heavy: n === 3,
+        ult: n === 4,
+        spin: n === 4 || weapon === 2 || (!weapon && n === 2),
+        range: [44, 0, 52, 32][weapon] + (n === 4 ? 43 : n === 3 ? 12 : 0),
+      })
+      ctx.clearRect(0, 0, 208, 156)
+      ctx.fillStyle = '#354544'
+      ctx.fillRect(5, 94, 198, 1)
+      drawDuel(j, (ui.direction.selectedIndex * PI) / 4, ui.edge.checked)
+      ui.seek.value = j
+      let c = contactFrame[weapon]
+      ui.statusLine.value = 'Quadro ' + String(j + 1).padStart(2, '0') + ' / 32'
+      ui.impact.value =
+        j === c
+          ? weapon === 1
+            ? 'Disparo'
+            : 'Contato'
+          : j < c
+            ? 'Preparação'
+            : 'Recuperação'
+    }
+    function play(v) {
+      running = v
+      ui.toggle.textContent = v ? 'Pausar' : 'Reproduzir'
+      phase = j
+    }
+    function set(n) {
+      j = (n + 32) % 32
+      play(false)
+      paint()
+    }
+    ui.toggle.onclick = () => play(!running)
+    ui.seek.oninput = () => set(+ui.seek.value)
+    ui.back.onclick = () => set(j - 1)
+    ui.next.onclick = () => set(j + 1)
+    ui.jump.onclick = () => set(contactFrame[weapon])
+    ui.download.onclick = () => {
+      let canvas = document.createElement('canvas')
+      canvas.width = 96 * 32
+      canvas.height = 96
+      let g = canvas.getContext('2d'),
+        a = (ui.direction.selectedIndex * PI) / 4
+      for (let i = 0; i < 32; i++) {
+        g.save()
+        g.translate(i * 96 + 48, 60)
+        if (cos(a) < -0.001) g.scale(-1, 1)
+        g.drawImage(
+          duelCel(
+            weapon,
+            ui.kind.selectedIndex,
+            i,
+            round((atan2(sin(a), abs(cos(a))) * 4) / PI),
+          ),
+          -48,
+          -60,
+        )
+        g.restore()
+      }
+      let link = document.createElement('a')
+      link.href = canvas.toDataURL()
+      link.download =
+        'Kael-' +
+        ui.gear.value +
+        '-' +
+        ui.kind.value +
+        '-' +
+        ui.direction.value +
+        '.png'
+      link.click()
+    }
+    for (let el of [ui.gear, ui.kind, ui.edge, ui.direction])
+      el.onchange = paint
+    function animate(now) {
+      if (running) {
+        let duration =
+          ui.kind.selectedIndex === 4 ? 0.52 : [0.42, 0.46, 0.65, 0.32][weapon]
+        phase =
+          (phase +
+            (min(70, now - last) * 0.032 * Number(ui.rate.value)) / duration) %
+          39
+        let frame = min(31, Math.floor(phase))
+        if (j !== frame) {
+          j = frame
+          paint()
+        }
+      }
+      last = now
+      requestAnimationFrame(animate)
+    }
+    paint()
+    requestAnimationFrame(animate)
+  </script>
+</html>

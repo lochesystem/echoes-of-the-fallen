@@ -4,7 +4,7 @@ let sequence = [],
 function specialMove(a, d) {
   let count = [4, 8, 2, 5][weapon]
   sequence = Array.from({ length: count }, (_, i) => ({
-    delay: 0.12 + i * (weapon === 2 ? 0.23 : 0.135),
+    delay: 0.21 + i * (weapon === 2 ? 0.23 : 0.135),
     i,
     a,
     d,
@@ -38,22 +38,18 @@ function advanceMoves(h) {
         if (dist(u, p) < radius + u.r) hit(u, d * 0.18, false)
       continue
     }
-    if (weapon === 3 && dist(e, p) < 165) {
+    if (weapon === 3 && dist(e, p) < 165 && !p.contact) {
       let x = p.x,
         y = p.y
       move(p, e.x - p.x + (i % 2 ? 1 : -1) * 16, e.y - p.y + 5)
       echoes.push({ x, y, tx: p.x, ty: p.y, life: 0.17, teleport: true })
       p.inv = max(p.inv, 0.17)
     }
-    a = angle(p, e)
-    let theta = a + (i % 2 ? 1 : -1) * 0.7
-    echoes.push({ x: p.x, y: p.y - 16, theta, life: 0.19 })
-    p.face = a
-    p.atk = p.duration = 0.21
-    p.spin = false
-    p.range = 47
-    p.combo = i % 2
-    if (dist(e, p) < (weapon === 3 ? 50 : 94)) hit(e, d * 0.24, false)
+
+    // The spectral follow-ups are separate hits, not new player actions.
+    if (dist(e, p) >= (weapon === 3 ? 50 : 94)) continue
+    echoes.push({ x: e.x, y: e.y - 13, theta: i % 2 ? 1 : -1, life: 0.12 })
+    hit(e, d * 0.24, false)
     sound(950, 0.09, 96, 'sawtooth')
   }
   sequence = sequence.filter((evt) => evt.delay > 0)
@@ -62,19 +58,17 @@ function trails() {
   for (let e of echoes) {
     ctx.globalAlpha = clamp(e.life * 5, 0, 1)
     if (e.teleport) {
-      drawSprite(dashFrames[3], e.x, e.y)
+      drawSprite(evasions[3][2][3], e.x, e.y)
       printCel(6, 12 * (1 - e.life / 0.17), e.x, e.y - 10, 0, 0.72, 3)
-    } else
-      printCel(
-        weapon,
-        12 * (1 - e.life / 0.19),
-        e.x,
-        e.y,
-        e.theta,
-        1.1,
-        0,
-        e.theta < 0,
-      )
+    } else {
+      let t = 1 - e.life / 0.12
+      for (let j = 0; j < 21; j++) {
+        let x = j - 10
+        if (j > t * 42 || j < t * 42 - 22) continue
+        rect(e.x + x, e.y + e.theta * x, 2, 3, weapon === 3 ? '#d9b1ff' : jade)
+        rect(e.x + x, e.y + e.theta * x, 2, 1, '#e6ffef')
+      }
+    }
     ctx.globalAlpha = 1
   }
 }
