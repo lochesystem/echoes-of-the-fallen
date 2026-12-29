@@ -146,7 +146,7 @@ function startRun(i) {
     cd: 0,
     atk: 0,
     wait: 0,
-    combo: 0,
+    combo: -1,
     face: -PI / 2,
     dir: 1,
     walk: 0,
@@ -214,7 +214,12 @@ function enter(j, back = false) {
   }
   intro = j === 10 ? 2 : 0
   p.dir = back ? 0 : 1
-  p.walk = 0
+  p.walk = p.stride = 0
+  p.combo = -1
+  p.wait = 0
+  p.contact = null
+  p.left = false
+  p.face = back ? PI / 2 : -PI / 2
   p.flash = 0
   menu('play')
   msg(j === 0 ? 'Aproxime-se do selo ao norte' : names[j])
@@ -293,6 +298,7 @@ function hurt(d) {
     ?.catch(() => {})
   if (p.hp <= 0) {
     p.hp = 0
+    p.contact = null
     p.atk = p.dash = 0
     fallen = 1
     spray(p, cor, 25)
@@ -304,7 +310,8 @@ function hit(e, d, chain = true) {
   if (weapon === 3 && cos(angle(e, p) - e.face) < -0.3) d *= 1.6
   e.hp -= d
   e.hit = 0.11
-  spray(e, t)
+  burst(e.x, e.y - 10, 4, weapon, weapon === 2 ? 1.4 : 1)
+  spray(e, inks[weapon][2], 4)
   shake = weapon === 2 ? 4 : 2
   freeze = 0.034
   sound(230, 0.11, 40, 'square')
@@ -349,13 +356,14 @@ function strike(charged = false, ult = false) {
     .sort((e, h) => dist(e, p) - dist(h, p))[0]
   p.face = aim ?? (target ? angle(p, target) : p.face)
   let a = p.face
-  breakPots(a)
+
   if (ult) {
     special = has(8) ? 4.5 : 7
     p.inv = 0.35
   }
   p.combo = p.wait < -0.38 ? 0 : (p.combo + 1) % 3
   p.wait = [0.25, 0.32, 0.48, 0.16][weapon] * (has(2) ? 0.8 : 1)
+  if (ult) p.wait = max(p.wait, [0.55, 0.38, 0.53, 0.61][weapon])
   p.atk = p.duration = ult ? 0.38 : p.wait
   p.ult = ult
   p.heavy = charged
@@ -367,6 +375,20 @@ function strike(charged = false, ult = false) {
     (has(4) ? 1.35 : 1) *
     (has(7) && p.hp < 40 ? 2 : 1)
   sound(ult ? 1150 : 630, 0.16, 65, 'sawtooth')
+  p.range = [44, 0, 52, 32][weapon] + (ult ? 43 : charged ? 12 : 0)
+  p.contact = {
+    a,
+    d,
+    charged,
+    ult,
+    at: p.duration * (weapon === 2 ? 0.65 : 0.82),
+    combo: p.combo,
+    spin: p.spin,
+    range: p.range,
+  }
+}
+function contact({ a, d, charged, ult, combo, spin, range }) {
+  breakPots(a)
   if (ult) specialMove(a, d)
   if (weapon === 1) {
     for (let i = ult ? -5 : 0; i <= (ult ? 5 : 0); i++)
@@ -375,11 +397,15 @@ function strike(charged = false, ult = false) {
   }
   let lunge = charged ? 34 : ult && weapon === 3 ? 60 : 6
   move(p, cos(a) * lunge, sin(a) * lunge)
-  p.range = [44, 0, 52, 32][weapon] + (ult ? 43 : charged ? 12 : 0)
-  if (ult || weapon === 2) pulse(p, t, p.range)
+  if (weapon === 2) {
+    burst(p.x, p.y, 2, 2, range / 46, 0.34)
+    let head = { x: p.x + cos(a) * 28, y: p.y + sin(a) * 28 }
+    burst(head.x, head.y - 7, 4, 2, 1.1)
+    spray(head, gold, 8)
+  }
   for (let e of mobs)
-    if (dist(e, p) < p.range + e.r && (p.spin || cos(angle(p, e) - a) > 0.05))
-      hit(e, d * (p.combo === 2 ? 1.3 : 1))
+    if (dist(e, p) < range + e.r && (spin || cos(angle(p, e) - a) > 0.05))
+      hit(e, d * (combo === 2 ? 1.3 : 1))
 }
 function enemy(e, h) {
   let d = dist(p, e),
@@ -527,11 +553,19 @@ function update(h) {
     spray(p, t, 1)
   } else if (len > 0.08) {
     let speed = (105 * h) / max(1, len)
+    let ox = p.x,
+      oy = p.y
     move(p, x * speed, y * speed)
-    p.walk += h * 14
-    if (p.atk <= 0) p.face = atan2(y, x)
-    p.dir = abs(x) > abs(y) ? 2 : y < 0 ? 1 : 0
+    let dx = p.x - ox,
+      dy = p.y - oy
+    pace(hypot(dx, dy), dx, dy)
+    if (p.atk <= 0 && p.walk) p.face = atan2(dy, dx)
   } else p.walk = 0
+  if (p.contact && p.atk <= p.contact.at) {
+    let event = p.contact
+    p.contact = null
+    contact(event)
+  }
   if (held) held += h
   if (buffer > 0) {
     buffer -= h

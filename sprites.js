@@ -171,7 +171,7 @@ function sheet(start = 0, n = 4) {
   for (let i = 0; i < n; i++)
     for (let j = 0; j < 8; j++)
       h.drawImage(
-        frames[start + i][j],
+        i < 3 ? strides[i][2 * j] : rests[0][j],
         16,
         22,
         32,

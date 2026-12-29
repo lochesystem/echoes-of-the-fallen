@@ -31,7 +31,7 @@ function advanceMoves(h) {
     }
     if (weapon === 2) {
       let radius = 63 + i * 26
-      pulse(p, gold, radius)
+      burst(p.x, p.y, 2, 2, radius / 46, 0.32)
       shake = 5
       sound(115, 0.23, 25, 'sawtooth')
       for (let u of targets)
@@ -63,24 +63,18 @@ function trails() {
     ctx.globalAlpha = clamp(e.life * 5, 0, 1)
     if (e.teleport) {
       drawSprite(frames[5][3], e.x, e.y)
-      ctx.beginPath()
-      ctx.moveTo(e.x, e.y - 9)
-      ctx.lineTo(e.tx, e.ty - 9)
-      ctx.strokeStyle = t
-      ctx.lineWidth = 2
-      ctx.stroke()
-    } else {
-      for (let i = 0; i < 3; i++)
-        arc(
-          e.x,
-          e.y,
-          37 + (1 - e.life * 5) * 9 - i * 2,
-          i === 0 ? w : t,
-          e.theta - 1.38,
-          e.theta + 1.38,
-          2,
-        )
-    }
+      printCel(6, 12 * (1 - e.life / 0.17), e.x, e.y - 10, 0, 0.72, 3)
+    } else
+      printCel(
+        weapon,
+        12 * (1 - e.life / 0.19),
+        e.x,
+        e.y,
+        e.theta,
+        1.1,
+        0,
+        e.theta < 0,
+      )
     ctx.globalAlpha = 1
   }
 }

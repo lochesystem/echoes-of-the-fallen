@@ -88,25 +88,29 @@ function weaponArt(i, x, y, angle, n = 1) {
 }
 function kael() {
   let f = p.atk > 0 ? 1 - p.atk / p.duration : 0
-  let row =
-    p.dash > 0
-      ? 5
-      : p.atk > 0
-        ? 4
-        : p.walk
-          ? p.dir
-          : p.dir === 0
-            ? 3
-            : p.dir + 5
-  let j =
-    row === 5
-      ? 7 - Math.floor(p.dash * 40)
-      : row === 4
-        ? Math.floor(f * 8)
-        : Math.floor(p.walk || time * 8) % 8
   let x = p.x,
     y = p.y,
     A = p.face
+  let j = min(7, Math.floor(f * 8))
+  let step = Math.floor(p.stride || 0) % 16
+  let cel = p.walk
+    ? strides[p.dir][step]
+    : rests[p.dir][Math.floor(time * 8) % 8]
+  let flip = p.dir === 2 && p.left
+  if (p.dash > 0) {
+    let vertical = abs(sin(p.da)) > 0.76
+    cel = vertical
+      ? strides[sin(p.da) < 0 ? 1 : 0][p.dash > 0.09 ? 1 : 9]
+      : frames[5][clamp(7 - Math.floor(p.dash * 40), 0, 7)]
+    flip = !vertical && cos(p.da) < 0
+  } else if (p.atk > 0) {
+    cel = combos[p.ult ? 3 : p.heavy ? 4 : p.combo][j]
+    flip = cos(A) < -0.05
+    if (sin(A) < -0.72) {
+      cel = strides[1][[2, 3, 6, 8, 9, 11, 12, 13][j]]
+      flip = false
+    }
+  }
   shadow(x, y, 11)
   if (fallen) {
     ctx.save()
@@ -119,50 +123,13 @@ function kael() {
   if (held > 0.45) glow(x, y - 12, 24, '#ffcc6999')
   if (p.dash > 0)
     for (let i = 3; i > 0; i--) {
-      ctx.globalAlpha = 0.35 / i
-      drawSprite(
-        frames[row][j],
-        x - i * cos(p.da) * 7,
-        y - i * sin(p.da) * 7,
-        1,
-        cos(A) < 0,
-      )
+      ctx.globalAlpha = 0.41 / i
+      drawSprite(cel, x - i * cos(p.da) * 7, y - i * sin(p.da) * 7, 1, flip)
       ctx.globalAlpha = 1
     }
-  drawSprite(
-    row === 4 ? combos[p.ult ? 3 : p.heavy ? 4 : p.combo][j] : frames[row][j],
-    x,
-    y,
-    1,
-    (row === 2 || row === 7 || row === 4 || row === 5) && cos(A) < 0,
-    p.flash > 0 && sin(time * 36) > 0,
-  )
+  drawSprite(cel, x, y, 1, flip, p.flash > 0 && sin(time * 36) > 0)
   if (p.atk > 0) {
-    let dir = p.combo === 1 ? -1 : 1,
-      theta =
-        A +
-        (weapon === 1
-          ? 0
-          : (min(1, f * 1.45) - 0.5) * (p.spin ? tau : 2.8) * dir)
-    if (weapon !== 1) {
-      let radius = p.range * (0.7 + 0.3 * sin(PI * f))
-      for (let i = 0; i < 10; i++) {
-        ctx.globalAlpha = (1 - f) * (0.9 - i * 0.085)
-        let q = theta - i * 0.17 * dir
-        arc(
-          x,
-          y - 10,
-          radius - i * 0.65,
-          i < 2 ? w : p.heavy ? gold : t,
-          q - 0.18,
-          q + 0.18,
-          i < 2 ? 2 : 4,
-        )
-      }
-      ctx.globalAlpha = 1
-    }
-    weaponArt(weapon, x + cos(theta) * 7, y - 10 + sin(theta) * 7, theta, 1.28)
-    if (weapon === 3) weaponArt(3, x, y - 10, theta + PI)
+    wield(f, x, y - 11, A)
   } else if (aim !== null)
     rect(x + cos(aim) * 20 - 1, y - 12 + sin(aim) * 20, 2, 2, t)
 }
@@ -251,6 +218,9 @@ function scene() {
     if (room) seal(240, bridge() ? 180 : 223, true)
     if (room === 4) seal(50, 155)
   }
+  for (let f of fx)
+    if (f.id === 2)
+      printCel(2, 12 * (1 - f.life / f.duration), f.x, f.y, 0, f.scale, 2)
   for (let e of mobs) if (e.wind > 0) danger(e)
   for (let u of [...mobs, p, ...walls, ...rooms[room].objects].sort(
     (a, b) => a.y - b.y,
@@ -269,12 +239,15 @@ function scene() {
   for (let z of shots) {
     glow(z.x, z.y - 6, 14, z.good ? '#55ffeeb0' : '#ff3e399f')
     if (z.good) {
-      ctx.save()
-      ctx.translate(z.x, z.y - 6)
-      ctx.rotate(atan2(z.dy, z.dx))
-      rect(-14, -1, 15, 2, t)
-      rect(-7, -1, 9, 1, w)
-      ctx.restore()
+      printCel(
+        5,
+        Math.floor(time * 48) % 12,
+        z.x,
+        z.y - 6,
+        atan2(z.dy, z.dx),
+        z.pierce ? 1.2 : 1,
+        1,
+      )
       continue
     }
     arc(z.x, z.y - 6, 3, z.good ? t : cor, 0, tau, 3)
@@ -282,7 +255,20 @@ function scene() {
   }
   for (let f of fx) {
     ctx.globalAlpha = min(1, f.life * 7)
-    if (f.r) arc(f.x, f.y, f.r * max(0, 1 - f.life * 4), f.color, 0, tau, 2)
+    if (f.id === 2) continue
+    if (f.id != null) {
+      ctx.globalAlpha = 1
+      printCel(
+        f.id,
+        12 * (1 - f.life / f.duration),
+        f.x,
+        f.y,
+        0,
+        f.scale,
+        f.variant,
+      )
+    } else if (f.r)
+      arc(f.x, f.y, f.r * max(0, 1 - f.life * 4), f.color, 0, tau, 2)
     else rect(f.x, f.y, 2, 2, f.color)
   }
   ctx.globalAlpha = 1
@@ -373,7 +359,7 @@ function menus() {
     label('T W I N   T A I L S', 240, 24, 8, t)
     label('ECHOES', 240, 67, 40, '#fff7ce', 'center', 'serif')
     label('O F   T H E   F A L L E N', 240, 87, 10, gold)
-    label('0.1.0', 464, 259, 8, a, 'right')
+    label('0.1.1', 464, 259, 8, a, 'right')
   } else {
     rect(0, 0, 480, 270, '#030c20a9')
     rect(75, 27, 330, 216, '#051425f5')
