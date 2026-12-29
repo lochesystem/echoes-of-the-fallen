@@ -1,5 +1,7 @@
 # Echoes of the Fallen · 0.1.4
 
+**Projeto em pausa desde 29 de dezembro de 2026.** [Retrospectiva, decisões e guia para evitar retrabalho](RETROSPECTIVA.md)
+
 [**Jogar no navegador**](https://lochesystem.github.io/echoes-of-the-fallen/)
 [Oficina de golpes · examinar poses e exportar PNG](https://lochesystem.github.io/echoes-of-the-fallen/golpes.html?v=014)
 
