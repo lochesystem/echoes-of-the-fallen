@@ -11,7 +11,7 @@ const pal={k:'#101326',v:'#352545',b:'#395073',s:'#6697a4',a:'#a8ddd4',w:'#f8ffe
 const {k,v,b,s,a,w,t,r,c:cor,o,g:gold}=pal
 function hero(row,f){
  return sprite((B,L,D)=>{
- let side=row===2,back=row===1,idle=row===3,act=row>=4,
+ let side=row===2||row===7,back=row===1||row===6,idle=row===3||row>=6,act=row===4||row===5,
  step=idle?0:act?[0,-1,1,3,4,3,2,0][f]:[3,2,0,-2,-3,-2,0,2][f],
  lift=idle?0:act?0:[0,1,2,1,0,0,0,0][f],
  breath=idle&&f>=2&&f<=5?-1:0,
@@ -32,17 +32,17 @@ function hero(row,f){
  if(back)D(x-6,y-15,'..rrrrrrrr../.rocccccccr./.rccrrrcccr./.rcrktkrccr./.rcktwtkccr./.rcrktkrccr./rrccrrrcccrr/rcccccccrrrr/rccrrrrrrvrr/rrocrrvvvrcr/rvrrvv..vror/r..r......rr')
  let X=x+(side?1:0)
  D(X-7,y-26,'...kk..kkk..../..kawkkwwak.k./.kswwwwwwwaak./kawwaawawaaask/.kaaasaaaasbk./kassbssasbbssk/ksbkkkbskkkbk./.kbkkkbbkkkbk./.kbkkkkkkkkbk./..kkkkkkkkkk../...kvvvvvvk...')
- if(back)D(X-6,y-21,'aasaaaaaasbb/sssaassaassb/bbssasssssbb/.bbbbssbbbk./..kbbbbbbk..')
+ if(side)D(X-7,y-20,'ksssbbs/basbbbk/kbsbbkk/.kbbbk./..kkk..');if(back)D(X-6,y-21,'aasaaaaaasbb/sssaassaassb/bbssasssssbb/.bbbbssbbbk./..kbbbbbbk..')
  else if(!(idle&&f===6)){B(X+(side?4:-4),y-18,2,2,t);if(!side)B(X+2,y-18,2,2,t)}
- for(let i=0;i<(side||act?17:11);i++){let h=y-15+Math.round(Math.sin(i*.35-f*.8)*1.5+i*.16);B(x-4-i,h,1,3,r);B(x-4-i,h,1,1,cor)}
+ for(let i=0;i<(side||act?13:11);i++){let h=y-15+Math.round(Math.sin(i*.35-f*.8)*1.5+i*.16);B(x-4-i,h,1,3,r);B(x-4-i,h,1,1,cor)}
  D(x-6,y-16,'krooccccccrk/.rccccccrrr./..rrrrogrr../....rrrk....')
- if(!idle&&wave<0)B(x-6,y-7,2,1,o)
+ if(back)B(x-1,y-11,2,2,f===2||f===3?w:t);if(!idle&&wave<0)B(x-6,y-7,2,1,o)
  })
 }
-const frames=Array.from({length:6},(_,i)=>Array.from({length:8},(_,j)=>hero(i,j)))
+const frames=Array.from({length:8},(_,i)=>Array.from({length:8},(_,j)=>hero(i,j)))
 function sheet(start=0,n=4){
  let z=document.createElement('canvas');z.width=1536;z.height=n*256
  let h=z.getContext('2d');h.imageSmoothingEnabled=false
- for(let i=0;i<n;i++)for(let j=0;j<8;j++)h.drawImage(frames[start+i][j],8,2,48,60,j*192,i*256,192,240)
+ for(let i=0;i<n;i++)for(let j=0;j<8;j++)h.drawImage(frames[start+i][j],16,22,32,40,j*192,i*256,192,240)
  return z.toDataURL()
 }
