@@ -37,11 +37,11 @@ function kael(){
  let row=p.dash>0?5:p.atk>0?4:p.walk?p.dir:p.dir===0?3:p.dir+5
  let j=row===5?7-Math.floor(p.dash*40):row===4?Math.floor(f*8):Math.floor(p.walk||time*8)%8
  let x=p.x,y=p.y,A=p.face
- shadow(x,y,11)
+ shadow(x,y,11);if(fallen){ctx.save();ctx.globalAlpha=min(1,fallen*2);drawSprite(downFrames[min(7,Math.floor((1-fallen)*13))],x,y);ctx.restore();return}
  if(p.shield)arc(x,y-12,17,t)
  if(held>.45)glow(x,y-12,24,'#ffcc6999')
  if(p.dash>0)for(let i=3;i>0;i--){ctx.globalAlpha=.35/i;drawSprite(frames[row][j],x-i*cos(p.da)*7,y-i*sin(p.da)*7,1,cos(A)<0);ctx.globalAlpha=1}
- drawSprite(frames[row][j],x,y,1,(row===2||row===7||row===4||row===5)&&cos(A)<0,p.inv>0&&sin(time*36)>0)
+ drawSprite(frames[row][j],x,y,1,(row===2||row===7||row===4||row===5)&&cos(A)<0,p.flash>0&&sin(time*36)>0)
  if(p.atk>0){
  let dir=p.combo===1?-1:1,theta=A+(weapon===1?0:(min(1,f*1.45)-.5)*(p.spin?tau:2.8)*dir)
  if(weapon!==1){
@@ -92,25 +92,25 @@ function scene(){
  ctx.save()
  if(shake>0)ctx.translate(round((random()-.5)*shake),round((random()-.5)*shake))
  environment(rooms[room].art)
- if(!mobs.length&&!victory){if(room!==11)seal(240,82);if(room)seal(240,223,true);if(room===4)seal(50,155)}
+ if(!mobs.length&&!victory){if(room!==11)seal(240,bridge()?100:82);if(room)seal(240,bridge()?180:223,true);if(room===4)seal(50,155)}
  for(let e of mobs)if(e.wind>0)danger(e)
- for(let u of [...mobs,p,...walls].sort((a,b)=>a.y-b.y)){
- if(u===p)kael()
+ for(let u of [...mobs,p,...walls,...rooms[room].objects].sort((a,b)=>a.y-b.y)){
+ if(u.id!=null)propDraw(u);else if(u===p)kael()
  else if(u.type!=null)creature(u)
  else{shadow(u.x,u.y,15);ctx.globalAlpha=p.y<u.y&&dist(p,u)<29?.48:1;drawSprite(columnArt,u.x,u.y,1.25);ctx.globalAlpha=1}
  }
  for(let z of shots){glow(z.x,z.y-6,14,z.good?'#55ffeeb0':'#ff3e399f');arc(z.x,z.y-6,3,z.good?t:cor,0,tau,3);rect(z.x-2,z.y-8,4,4,w)}
  for(let f of fx){ctx.globalAlpha=min(1,f.life*7);if(f.r)arc(f.x,f.y,f.r*max(0,1-f.life*4),f.color,0,tau,2);else rect(f.x,f.y,2,2,f.color)}
- ctx.globalAlpha=1;ctx.restore()
+ ctx.globalAlpha=1;ctx.restore();if(transition>0){ctx.globalAlpha=transition/.26;rect(0,0,480,270,k);ctx.globalAlpha=1}
  rect(7,7,123,30,'#040d20df');weaponArt(weapon,15,30,-.87,.83)
  bar(36,13,85,5,p.hp/p.max,cor);bar(36,22,85,3,1-special/(has(8)?4.5:7),t);bar(36,29,85,2,1-max(0,p.cd)/.65,gold)
- for(let [j,i] of items.entries())rect(12+j*8,40,6,4,[t,gold,o,a,w][i%5])
+ for(let [j,i] of items.entries())drawSprite(icons[i],14+j*13,51)
  if(!touch&&room!==10)label(names[room],468,18,9,w,'right')
  if(room===10&&mobs.length){
  bar(151,254,178,4,mobs[0].hp/630,cor);label('O R Y N N',240,250,8)
  }
  if(ttl>0||victory){let yy=room===10?157:40;rect(117,yy,246,18,'#041427db');label(victory?'O último vigia descansa':notice,240,yy+12,10,gold)}
- if(!touch&&!room)label(pad?'X  Golpe    A  Esquiva    Y  Especial    B  Usar':'WASD  Mover    J  Golpe    Espaço  Esquiva    K  Especial    E  Usar',240,257,8)
+ for(let i=0;i<11;i++)rect(13+6*i,room===i?56:57,4,room===i?4:2,room===i?gold:rooms[i].visited?t:s);if(!touch&&!room)label(pad?'X  Golpe    A  Esquiva    Y  Especial    B  Usar':'WASD  Mover    J  Golpe    Espaço  Esquiva    K  Especial    E  Usar',240,257,8)
  if(touch){
  for(let [x,y,id,key] of buttons){arc(x,y,16,'#06112499',0,tau,14);arc(x,y,21,'#bdfbf69a');label(key,x,y+4,12)}
  let {x,y}=joystick||{x:59,y:209};arc(x,y,27,'#cbfffbaa',0,tau,2);arc(x+clamp(stick[0],-1,1)*15,y+clamp(stick[1],-1,1)*15,8,'#a7ede88a',0,tau,10)
@@ -118,12 +118,12 @@ function scene(){
 }
 function menuTop(){return ({home:127,arms:93,config:95,gift:121,pause:108,win:150,dead:150})[mode]||211}
 function menus(){
- environment(0)
+ environment(3)
  if(mode==='intro'){rect(0,0,480,270,'#030a18');label('T W I N   T A I L S',240,132,16,t);label('S T U D I O',240,151);return}
  if(mode==='home'){
- rect(0,0,480,270,'#03132666')
- shadow(96,204,24);drawSprite(frames[3][Math.floor(time*8)%8],96,204,2)
- rect(134,0,212,270,'#031325b9')
+ rect(0,0,480,270,'#03132626')
+ glow(402,39,57,'#57ffd82b')
+ glow(240,150,155,'#031325df')
  label('T W I N   T A I L S',240,24,8,t)
  label('ECHOES',240,67,40,'#fff7ce','center','serif')
  label('O F   T H E   F A L L E N',240,87,10,gold)
@@ -151,7 +151,7 @@ function menus(){
  options().forEach((l,i)=>{
  let y=menuTop()+i*23,active=sel===i,width=mode==='home'?152:272
  if(active){rect(240-width/2,y-13,width,20,'#12605c');rect(240-width/2,y-13,2,20,t);rect(240+width/2-2,y-13,2,20,t)}
- label(l,240,y+1,10,active?w:mode==='arms'&&i<4&&!unlocked(i)?s:a)
+ if(mode==='gift')drawSprite(icons[choice[i]],123,y+2);label(l,240,y+1,10,active?w:mode==='arms'&&i<4&&!unlocked(i)?s:a)
  })
  if(mode==='home')label(touch?'Toque para escolher':pad?'A   Confirmar     B   Voltar':'↑ ↓   Escolher     Enter   Confirmar',240,253,8,a)
 }

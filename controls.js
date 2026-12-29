@@ -23,9 +23,10 @@ function options(){
 function action(id,up=false){
  if(up){if(id==='atk'&&held){if(mode==='play'&&held>.45)strike(true);held=0}return}
  if(mode==='play'){
+ if(fallen||victory)return
  if(id==='pause')return menu('pause')
  if(id==='map')return menu('map')
- if(intro>0||victory)return
+ if(intro>0||victory||fallen)return
  if(id==='atk'){held=.001;strike()}
  if(id==='ult')strike(false,true)
  if(id==='use')interact()
