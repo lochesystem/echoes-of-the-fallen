@@ -1,3 +1,9 @@
+# 0.1.2 · 29 de dezembro de 2026
+
+- Kael ganhou nova silhueta, guarda baixa e escudo visual ao equipar a espada. A passada completa leva cerca de 0,56 s em velocidade máxima.
+- Novos sprites para seis inimigos, incluindo o Guardião e Orynn.
+- Respiração, ataques e especiais mais lentos. Mais tempo para ler a preparação dos ataques inimigos.
+
 # 0.1.1 · 29 de dezembro de 2026
 
 - Passada baseada na distância real, com 16 quadros por direção e repouso independente da mira.

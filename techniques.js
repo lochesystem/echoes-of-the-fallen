@@ -4,7 +4,7 @@ let sequence = [],
 function specialMove(a, d) {
   let count = [4, 8, 2, 5][weapon]
   sequence = Array.from({ length: count }, (_, i) => ({
-    delay: 0.09 + i * (weapon === 2 ? 0.17 : 0.085),
+    delay: 0.12 + i * (weapon === 2 ? 0.23 : 0.135),
     i,
     a,
     d,
@@ -47,9 +47,9 @@ function advanceMoves(h) {
     }
     a = angle(p, e)
     let theta = a + (i % 2 ? 1 : -1) * 0.7
-    echoes.push({ x: p.x, y: p.y - 11, theta, life: 0.19 })
+    echoes.push({ x: p.x, y: p.y - 16, theta, life: 0.19 })
     p.face = a
-    p.atk = p.duration = 0.13
+    p.atk = p.duration = 0.21
     p.spin = false
     p.range = 47
     p.combo = i % 2
@@ -62,7 +62,7 @@ function trails() {
   for (let e of echoes) {
     ctx.globalAlpha = clamp(e.life * 5, 0, 1)
     if (e.teleport) {
-      drawSprite(frames[5][3], e.x, e.y)
+      drawSprite(dashFrames[3], e.x, e.y)
       printCel(6, 12 * (1 - e.life / 0.17), e.x, e.y - 10, 0, 0.72, 3)
     } else
       printCel(

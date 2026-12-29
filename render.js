@@ -95,19 +95,24 @@ function kael() {
   let step = Math.floor(p.stride || 0) % 16
   let cel = p.walk
     ? strides[p.dir][step]
-    : rests[p.dir][Math.floor(time * 8) % 8]
+    : rests[p.dir][Math.floor(time * 4.5) % 8]
+  if (weapon !== 0)
+    cel =
+      unguarded[p.dir][p.walk ? 0 : 1][
+        p.walk ? step : Math.floor(time * 4.5) % 8
+      ]
   let flip = p.dir === 2 && p.left
   if (p.dash > 0) {
     let vertical = abs(sin(p.da)) > 0.76
     cel = vertical
       ? strides[sin(p.da) < 0 ? 1 : 0][p.dash > 0.09 ? 1 : 9]
-      : frames[5][clamp(7 - Math.floor(p.dash * 40), 0, 7)]
+      : dashFrames[clamp(7 - Math.floor(p.dash * 40), 0, 7)]
     flip = !vertical && cos(p.da) < 0
   } else if (p.atk > 0) {
     cel = combos[p.ult ? 3 : p.heavy ? 4 : p.combo][j]
     flip = cos(A) < -0.05
     if (sin(A) < -0.72) {
-      cel = strides[1][[2, 3, 6, 8, 9, 11, 12, 13][j]]
+      cel = upward[j]
       flip = false
     }
   }
@@ -119,7 +124,7 @@ function kael() {
     ctx.restore()
     return
   }
-  if (p.shield) arc(x, y - 12, 17, t)
+  if (p.shield) arc(x, y - 17, 21, t)
   if (held > 0.45) glow(x, y - 12, 24, '#ffcc6999')
   if (p.dash > 0)
     for (let i = 3; i > 0; i--) {
@@ -129,7 +134,7 @@ function kael() {
     }
   drawSprite(cel, x, y, 1, flip, p.flash > 0 && sin(time * 36) > 0)
   if (p.atk > 0) {
-    wield(f, x, y - 11, A)
+    wield(f, x, y - 16, A)
   } else if (aim !== null)
     rect(x + cos(aim) * 20 - 1, y - 12 + sin(aim) * 20, 2, 2, t)
 }
@@ -152,31 +157,17 @@ function danger(e) {
     }
 }
 function creature(e) {
-  let size = [1, 1, 1, 1.15, 1.32, 1.93][e.type]
+  let height = [37, 31, 40, 37, 67, 87][e.type]
   shadow(e.x, e.y, e.r * 1.5)
   if (e.air > 0) {
     arc(e.target.x, e.target.y, 48, o, 0, tau, 2)
     arc(e.target.x, e.target.y, 48 * (1 - e.air / 0.52), cor, 0, tau, 3)
   }
-  let f =
-    e.wind > 0
-      ? 8
-      : e.wait > 0.82 || e.run > 0
-        ? 9
-        : Math.floor(time * 10 + e.type) % 8
-  drawSprite(
-    beasts[e.type][f],
-    e.x,
-    e.y - (e.air > 0 ? sin((PI * e.air) / 0.52) * 50 : 0),
-    size,
-    cos(e.face) < 0,
-    e.hit > 0,
-  )
+  drawFoe(e)
   bossEffect(e)
   if (e.phase) glow(e.x, e.y - 44, 25, '#ff413688')
   if (e.type === 5 && e.wind > 0) glow(e.x, e.y - 45, 27, '#ff4020bb')
-  if (e.wind > 0)
-    label('!', e.x, e.y - (e.type >= 4 ? 46 : 31) * size, 13, gold)
+  if (e.wind > 0) label('!', e.x, e.y - height, 13, gold)
   if (e.type !== 5 && e.hp < e.max)
     bar(e.x - 11, e.y + 4, 22, 2, e.hp / e.max, cor)
 }
@@ -359,7 +350,7 @@ function menus() {
     label('T W I N   T A I L S', 240, 24, 8, t)
     label('ECHOES', 240, 67, 40, '#fff7ce', 'center', 'serif')
     label('O F   T H E   F A L L E N', 240, 87, 10, gold)
-    label('0.1.1', 464, 259, 8, a, 'right')
+    label('0.1.2', 464, 259, 8, a, 'right')
   } else {
     rect(0, 0, 480, 270, '#030c20a9')
     rect(75, 27, 330, 216, '#051425f5')

@@ -362,9 +362,9 @@ function strike(charged = false, ult = false) {
     p.inv = 0.35
   }
   p.combo = p.wait < -0.38 ? 0 : (p.combo + 1) % 3
-  p.wait = [0.25, 0.32, 0.48, 0.16][weapon] * (has(2) ? 0.8 : 1)
-  if (ult) p.wait = max(p.wait, [0.55, 0.38, 0.53, 0.61][weapon])
-  p.atk = p.duration = ult ? 0.38 : p.wait
+  p.wait = [0.39, 0.46, 0.65, 0.28][weapon] * (has(2) ? 0.8 : 1)
+  if (ult) p.wait = max(p.wait, [0.76, 0.61, 0.82, 0.9][weapon])
+  p.atk = p.duration = ult ? 0.52 : p.wait
   p.ult = ult
   p.heavy = charged
   p.spin = ult || weapon === 2 || (!weapon && p.combo === 2)
@@ -412,6 +412,7 @@ function enemy(e, h) {
     big = e.type >= 4,
     boss = e.type === 5
   e.hit -= h
+  e.swing -= h
   e.wait -= h
   if (boss && !e.phase && e.hp <= e.max / 2) {
     e.phase = true
@@ -442,6 +443,7 @@ function enemy(e, h) {
   if (e.wind > 0) {
     e.wind -= h
     if (e.wind <= 0) {
+      e.swing = 0.235
       sound(145, 0.23, 34)
       if (e.kind === 'leap') {
         e.from = { x: e.x, y: e.y }
@@ -463,6 +465,7 @@ function enemy(e, h) {
     }
     return
   }
+  if (e.swing > 0) return
   if (d < e.r + 4) move(p, cos(angle(e, p)) * h * 80, sin(angle(e, p)) * h * 80)
   e.face = angle(e, p)
   if (e.wait <= 0 && d < [31, 103, 350, 44, 145, 180][e.type]) {
@@ -486,7 +489,7 @@ function enemy(e, h) {
             ? 47
             : 33
     e.target = { x: p.x, y: p.y }
-    e.wind = e.total = e.phase ? 0.46 : e.type === 0 ? 0.44 : 0.68
+    e.wind = e.total = e.phase ? 0.57 : e.type === 0 ? 0.56 : 0.8
     return
   }
   let speed =
@@ -499,7 +502,10 @@ function enemy(e, h) {
       if (dist(e, u) < u.r + e.r + 8 && abs(diff) < 1.3)
         a = toward + (diff >= 0 ? 1 : -1) * 1.58
     }
+  let ox = e.x,
+    oy = e.y
   move(e, cos(a) * speed, sin(a) * speed)
+  e.step = (e.step + hypot(e.x - ox, e.y - oy) / (big ? 13 : 9)) % 2
   for (let z of mobs)
     if (z !== e && dist(e, z) < z.r + e.r)
       move(e, cos(angle(z, e)) * h * 45, sin(angle(z, e)) * h * 45)
@@ -657,6 +663,8 @@ function spawn(pack) {
       speed: [36, 49, 32, 24, 34, 41][type],
       wait: 0.65 + i * 0.22,
       wind: 0,
+      step: 0,
+      swing: 0,
       hit: 0,
       face: 1,
       cycle: 0,

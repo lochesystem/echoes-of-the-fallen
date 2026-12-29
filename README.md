@@ -1,4 +1,4 @@
-# Echoes of the Fallen · 0.1.1
+# Echoes of the Fallen · 0.1.2
 
 [**Jogar no navegador**](https://lochesystem.github.io/echoes-of-the-fallen/)
 
@@ -46,7 +46,7 @@ Execute `python -m http.server 8000` nesta pasta e abra [localhost](http://local
 - controls.js trata teclado, toque, mouse e Gamepad API.
 - render.js desenha cenas, menus e HUD.
 - techniques.js controla a sequência de golpes dos especiais.
-- sprites.js, beasts.js e objects.js contêm matrizes de pixels, poses, objetos e paletas editáveis. As folhas PNG são exportações. O jogo monta os quadros em memória.
+- gait.js e sprites.js constroem os quadros de Kael em resolução nativa. beasts.js lê [Bestiario.png](assets/Bestiario.png) em células de 128 × 112. Cada linha contém repouso, passo, preparação e ataque. A arte dos inimigos foi gerada com IA e preparada para o jogo.
 - [Passos.png](assets/Passos.png) traz as 16 poses por sentido usadas na partida. gait.js controla o avanço por distância percorrida.
 - [Efeitos.png](assets/Efeitos.png) reúne 12 quadros por sequência de combatPixels.js. A ordem é corte, giro, arco, abalo, adagas, flecha e impactos das quatro armas.
 - [Kael.png](assets/Kael.png) contém 8 colunas e 4 linhas de 192 × 256 com pivô (96, 240). A ordem é baixo, costas, direita e respiração. A esquerda usa espelhamento.
